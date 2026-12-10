@@ -1,0 +1,44 @@
+{
+  "nome": "Flotta di esempio - scenario ETRA (ricerca persone e sorveglianza)",
+  "nota": "Prima bozza. La pipeline NL2ProcessOps oggi NON usa questo file: serve per la Fase finale (quanti droni, chi fa cosa). I nomi delle capability sono i nomi delle classi dei tool in tools_droni/.",
+  "profili": {
+    "scout_termico": {
+      "descrizione": "Drone da ricerca con camera RGB e termica",
+      "capability": ["TakeOff", "Land", "FlyToWaypoint", "Hover", "ReturnToHome", "PlanCoveragePath",
+                     "CaptureAerialImage", "CaptureThermalImage", "DetectPerson", "DetectVehicle",
+                     "GetCurrentPosition", "RecordDetection", "ComputeCoverage",
+                     "GetBatteryLevel", "EstimateRemainingFlightTime",
+                     "NotifyOperator", "ShareDetectionWithSwarm", "CheckGeofence", "EmergencyLanding"],
+      "autonomia_minuti": 30
+    },
+    "tracker": {
+      "descrizione": "Drone veloce con sola camera RGB, adatto a seguire un veicolo",
+      "capability": ["TakeOff", "Land", "FlyToWaypoint", "Hover", "ReturnToHome",
+                     "CaptureAerialImage", "DetectVehicle", "TrackTarget",
+                     "GetCurrentPosition", "RecordDetection",
+                     "GetBatteryLevel", "EstimateRemainingFlightTime",
+                     "NotifyOperator", "StreamVideoToOperator", "ShareDetectionWithSwarm",
+                     "CheckGeofence", "EmergencyLanding"],
+      "autonomia_minuti": 25
+    },
+    "relay": {
+      "descrizione": "Drone che resta in quota e fa da ponte radio per gli altri (caso dei droni che condividono la connessione nella mail ETRA)",
+      "capability": ["TakeOff", "Land", "FlyToWaypoint", "Hover", "ReturnToHome",
+                     "GetCurrentPosition", "GetBatteryLevel", "EstimateRemainingFlightTime",
+                     "NotifyOperator", "ShareDetectionWithSwarm", "CheckGeofence", "EmergencyLanding"],
+      "autonomia_minuti": 40
+    }
+  },
+  "droni": [
+    {"id": "drone_1", "profilo": "scout_termico"},
+    {"id": "drone_2", "profilo": "scout_termico"},
+    {"id": "drone_3", "profilo": "scout_termico"},
+    {"id": "drone_4", "profilo": "tracker"},
+    {"id": "drone_5", "profilo": "relay"}
+  ],
+  "sotto_sciami_omogenei": {
+    "ricerca": ["drone_1", "drone_2", "drone_3"],
+    "inseguimento": ["drone_4"],
+    "comunicazione": ["drone_5"]
+  }
+}
