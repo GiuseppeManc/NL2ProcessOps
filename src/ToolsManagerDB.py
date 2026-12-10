@@ -1,5 +1,5 @@
 from langchain_community.vectorstores.chroma import Chroma
-from langchain_openai import OpenAIEmbeddings
+from llm_config import get_embeddings, get_api_key, FIRST_MATCH_THRESHOLD, OTHER_MATCH_THRESHOLD
 import importlib.util
 import os
 import dotenv
@@ -62,17 +62,17 @@ class ToolStore():
             for i in range(len(best_match)):
                 match_elem = best_match[i]
                 # if the first element is already above 0.4, we don't need to check the rest
-                if i == 0 and match_elem[1] >= 0.5:
+                if i == 0 and match_elem[1] >= FIRST_MATCH_THRESHOLD:
                     break
                 # if the first element is below 0.4, we count it
                 # it the rest of the elements are below 0.2, we count them
-                elif i == 0 and match_elem[1] < 0.5:
+                elif i == 0 and match_elem[1] < FIRST_MATCH_THRESHOLD:
                     tool_name = match_elem[0].page_content.split(' ')[0]
                     file_name = match_elem[0].page_content.split(' ')[1]
                     api_info = self.extract_input_output(tool_name, file_name)
                     list_match.append(api_info)
                     #print(f"\tname: {match_elem} score: {match_elem[1]}")
-                elif i > 0 and match_elem[1] <= 0.3:
+                elif i > 0 and match_elem[1] <= OTHER_MATCH_THRESHOLD:
                     tool_name = match_elem[0].page_content.split(' ')[0]
                     file_name = match_elem[0].page_content.split(' ')[1]
                     api_info = self.extract_input_output(tool_name, file_name)
@@ -90,7 +90,7 @@ class ToolsManagerDB:
 
     def __init__(self, openai_key):
         self.tool_store = ToolStore(openai_key)
-        embedding_function = OpenAIEmbeddings(model="text-embedding-ada-002", api_key=openai_key)
+        embedding_function = get_embeddings()
         self.tool_store.embed_tools(embedding_function)
 
     def command_line(self):
@@ -104,6 +104,6 @@ class ToolsManagerDB:
 
 if __name__ == '__main__':
     dotenv.load_dotenv()
-    openai_key = os.getenv('OPENAI_API_KEY')
+    openai_key = get_api_key()
     tools_manager = ToolsManagerDB(openai_key=openai_key)
     tools_manager.command_line()

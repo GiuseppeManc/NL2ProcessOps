@@ -1,4 +1,4 @@
-from langchain_openai import ChatOpenAI
+from llm_config import get_llm
 from langchain.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
@@ -31,7 +31,7 @@ Response:
 class TaskRetrieverLLM():
 
     def __init__(self, model, openai_key, temperature=0.0):
-        self.model = ChatOpenAI(model=model, openai_api_key=openai_key, temperature=temperature)
+        self.model = get_llm(model, openai_key, temperature)
         self.prompt = PromptTemplate.from_template(TEMPLATE)
         self.output_parser = StrOutputParser()
 

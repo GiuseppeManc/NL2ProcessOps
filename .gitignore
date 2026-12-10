@@ -136,3 +136,9 @@ dmypy.json
 # Pyre type checker
 .pyre/
 secret.txt
+
+# Tesi
+.DS_Store
+src_originale_openai/
+src/tools_disattivati/
+src/fase0_runs/_prova_*.py

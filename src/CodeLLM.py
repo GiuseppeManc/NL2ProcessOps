@@ -1,6 +1,6 @@
 from langchain.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import BaseOutputParser
-from langchain_openai import ChatOpenAI
+from llm_config import get_llm
 
 
 TEMPLATE = """\
@@ -130,7 +130,7 @@ class CustomOutputParser(BaseOutputParser):
 class CodeLLM():
 
     def __init__(self, model, openai_key, temperature=0.0):
-        self.model = ChatOpenAI(model=model, openai_api_key=openai_key, temperature=temperature)
+        self.model = get_llm(model, openai_key, temperature)
         self.prompt = ChatPromptTemplate.from_template(TEMPLATE)
         '''
         prompt takes as input:

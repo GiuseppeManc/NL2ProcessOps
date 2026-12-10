@@ -1,4 +1,4 @@
-from langchain_openai import ChatOpenAI
+from llm_config import get_llm, get_api_key, LLM_MODEL
 from langchain.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain.schema.runnable import RunnableLambda
@@ -98,7 +98,7 @@ Answer:
 class MermaidLLM:
 
     def __init__(self, model, openai_key, temperature=0.0):
-        self.model = ChatOpenAI(model=model, openai_api_key=openai_key, temperature=temperature)
+        self.model = get_llm(model, openai_key, temperature)
         self.prompt = PromptTemplate.from_template(TEMPLATE)
         self.output_parser = StrOutputParser()
 
@@ -141,11 +141,11 @@ class MermaidLLM:
 
 if __name__ == "__main__":
     dotenv.load_dotenv()
-    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    OPENAI_API_KEY = get_api_key()
     # gpt-3.5-turbo-16k
     # gpt-4
     # gpt-4-0125-preview
-    model = "gpt-4-0125-preview"
+    model = LLM_MODEL
     llm = MermaidLLM(model, OPENAI_API_KEY)
     chain_llm = llm.get_chain()
 

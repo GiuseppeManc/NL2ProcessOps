@@ -8,7 +8,7 @@ import json
 import os
 import dotenv
 from termcolor import colored
-from langchain_openai import OpenAIEmbeddings
+from llm_config import get_embeddings, get_api_key, LLM_MODEL
 
 
 class ProcessLLM:
@@ -18,7 +18,7 @@ class ProcessLLM:
         self.task_llm = TaskRetrieverLLM(model, openai_key, temperature=temperature)
         self.code_llm = CodeLLM(model, openai_key, temperature=temperature)
 
-        embedding_function = OpenAIEmbeddings(model="text-embedding-ada-002", api_key=openai_key)
+        embedding_function = get_embeddings()
         self.tools_store = ToolStore(openai_key)
         self.tools_store.embed_tools(embedding_function)
 
@@ -228,9 +228,9 @@ class ProcessLLM:
 
 if __name__ == "__main__":
     dotenv.load_dotenv()
-    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    OPENAI_API_KEY = get_api_key()
     model = "gpt-3.5-turbo-16k"
-    model = "gpt-4-0125-preview"
+    model = LLM_MODEL
     llm = ProcessLLM(model, OPENAI_API_KEY)
 
     while True:
