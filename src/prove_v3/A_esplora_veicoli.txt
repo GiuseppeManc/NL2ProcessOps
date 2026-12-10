@@ -1,0 +1,8 @@
+# A - esempio della mail del 30/11.  Formato: parole|chiave => risposta
+detect|look for|analy => I want to find vehicles.
+whole|region|area => The whole area.
+daylight|day|night|camera => In daylight.
+location|position|geograph => Yes.
+store|record|save|map => Yes.
+notif|alert|inform => No.
+* => Yes.

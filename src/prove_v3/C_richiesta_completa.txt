@@ -1,0 +1,3 @@
+# C - richiesta gia' completa: l'unica domanda attesa e' la notifica
+notif|alert|inform => No.
+* => No.

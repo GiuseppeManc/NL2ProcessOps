@@ -1,0 +1,8 @@
+# D - parte non soddisfabile (consegna del kit)
+deliver|kit|payload|proceed|without|tool => Proceed without the delivery, just find the people.
+whole|region|area => The whole area.
+daylight|day|night|camera|thermal => At night, use the thermal camera.
+location|position|geograph => Yes.
+store|record|save|map => Yes.
+notif|alert|inform => No.
+* => Yes.

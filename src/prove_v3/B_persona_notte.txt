@@ -1,0 +1,6 @@
+# B - persona scomparsa di notte
+whole|region|area => The whole area.
+daylight|day|night|camera|thermal => At night, use the thermal camera.
+location|position|geograph => Yes.
+notif|alert|inform => Yes, notify me when the person is found.
+* => Yes.

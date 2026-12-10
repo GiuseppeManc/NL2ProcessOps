@@ -1,0 +1,5 @@
+# E - volo su un punto, hover e video: domande nate dagli input dei tool
+latitude|point|position|where|location|coordinat => The point selected on the map: 41.90, 12.50, altitude 40 m.
+hover|still|stay|remain => 200 seconds.
+stream|video|live => 200 seconds.
+* => No.
