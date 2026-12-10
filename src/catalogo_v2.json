@@ -1,0 +1,864 @@
+{
+  "version": "2.0",
+  "date": "2026-12-01",
+  "notes": "Explicit representation of the drone tools (meeting of 30/11). Two levels: CAPABILITIES (what the system can do, used to analyse the request and to generate targeted questions) and TOOLS (how it is done: inputs required/optional, where each input comes from, outputs, preconditions, effects). Input source: 'user' = must come from the operator (if required and missing -> question); 'tool' = produced by another tool (listed in produced_by), resolved by chaining, no question. Precondition type: 'environment' = a fact about the mission context only the operator knows (-> question if unknown); 'state' = a state of the drone established by another tool (established_by), resolved by chaining. Extra input fields: 'item_of_list': true = the input is one element of a list produced by the producer (e.g. one waypoint of PlanCoveragePath.waypoints, used inside a loop); source 'derived' = value fixed by the process itself (e.g. the label 'vehicle' comes from the detection capability used), never asked. purpose_rules: when the capability in 'when' is required but no capability of 'needs_category' (or of 'or_capabilities') is, the mission has no result: the system asks the operator to choose among the capabilities of that category. A purpose rule may list 'options': the capabilities offered in the question (otherwise all of the category). A capability may list 'suggests': capabilities that naturally complete its result; when it is required, the system asks the operator (yes/no) whether to add each of them.",
+  "capability_categories": {
+    "navigation": "Moving the drone: take-off, landing, flying to points, hovering, returning to base.",
+    "area_planning": "Turning an area into something the drones can cover: coverage paths, sectors, coverage progress.",
+    "sensing": "Acquiring raw data from the drone sensors (RGB or thermal images).",
+    "detection": "Analysing the acquired data to find something specific. These capabilities are ALTERNATIVES: when several match a vague request, ask the operator WHAT should be detected.",
+    "localization": "Knowing where the drone or a detected object is.",
+    "reporting": "Storing results and sending them to the operator or to other drones.",
+    "monitoring": "Checking battery, coverage and safety during the mission."
+  },
+  "capabilities": [
+    {
+      "id": "takeoff",
+      "category": "navigation",
+      "description": "Take off to a flight altitude (added automatically when a tool needs the drone in the air).",
+      "tools": [
+        "TakeOff"
+      ]
+    },
+    {
+      "id": "landing",
+      "category": "navigation",
+      "description": "Land at the current position, NOT at the base (return_to_base already lands at the base).",
+      "tools": [
+        "Land"
+      ]
+    },
+    {
+      "id": "waypoint_navigation",
+      "category": "navigation",
+      "description": "Fly the drone to a geographic point.",
+      "tools": [
+        "FlyToWaypoint"
+      ]
+    },
+    {
+      "id": "hovering",
+      "category": "navigation",
+      "description": "Stay still above a point for some time (e.g. to observe).",
+      "tools": [
+        "Hover"
+      ]
+    },
+    {
+      "id": "return_to_base",
+      "category": "navigation",
+      "description": "Go back to the take-off point and land at the end of the mission.",
+      "tools": [
+        "ReturnToHome"
+      ]
+    },
+    {
+      "id": "area_exploration",
+      "category": "area_planning",
+      "description": "Explore / cover / patrol a whole area following a planned path.",
+      "tools": [
+        "PlanCoveragePath",
+        "FlyToWaypoint"
+      ]
+    },
+    {
+      "id": "area_partitioning",
+      "category": "area_planning",
+      "description": "Split an area into sectors so that several drones work in parallel.",
+      "tools": [
+        "SplitAreaIntoSectors"
+      ]
+    },
+    {
+      "id": "coverage_monitoring",
+      "category": "monitoring",
+      "description": "Measure how much of the area has already been explored.",
+      "tools": [
+        "ComputeCoverage"
+      ]
+    },
+    {
+      "id": "rgb_image_acquisition",
+      "category": "sensing",
+      "description": "Take aerial pictures with the visible-light camera (daylight).",
+      "tools": [
+        "CaptureAerialImage"
+      ]
+    },
+    {
+      "id": "thermal_image_acquisition",
+      "category": "sensing",
+      "description": "Take thermal images, usable at night or to find heat sources.",
+      "tools": [
+        "CaptureThermalImage"
+      ]
+    },
+    {
+      "id": "person_detection",
+      "category": "detection",
+      "description": "Recognise people in an image.",
+      "tools": [
+        "DetectPerson"
+      ],
+      "suggests": [
+        "object_geolocation",
+        "detection_recording",
+        "operator_notification"
+      ]
+    },
+    {
+      "id": "vehicle_detection",
+      "category": "detection",
+      "description": "Recognise vehicles (car, truck, motorbike) in an image.",
+      "tools": [
+        "DetectVehicle"
+      ],
+      "suggests": [
+        "object_geolocation",
+        "detection_recording",
+        "operator_notification"
+      ]
+    },
+    {
+      "id": "obstacle_detection",
+      "category": "detection",
+      "description": "Recognise obstacles (trees, power lines, buildings, aircraft) in an image.",
+      "tools": [
+        "DetectObstacle"
+      ],
+      "suggests": [
+        "object_geolocation",
+        "detection_recording",
+        "operator_notification"
+      ]
+    },
+    {
+      "id": "target_tracking",
+      "category": "detection",
+      "description": "Follow a moving person or vehicle keeping it in view.",
+      "tools": [
+        "TrackTarget"
+      ],
+      "suggests": [
+        "object_geolocation",
+        "detection_recording",
+        "operator_notification"
+      ]
+    },
+    {
+      "id": "self_localization",
+      "category": "localization",
+      "description": "Know the current GPS position of the drone.",
+      "tools": [
+        "GetCurrentPosition"
+      ]
+    },
+    {
+      "id": "object_geolocation",
+      "category": "localization",
+      "description": "Compute the geographic position of a detected object.",
+      "tools": [
+        "GeolocateDetection"
+      ]
+    },
+    {
+      "id": "detection_recording",
+      "category": "reporting",
+      "description": "Store each detection with its position on the mission map (result collection).",
+      "tools": [
+        "RecordDetection"
+      ]
+    },
+    {
+      "id": "operator_notification",
+      "category": "reporting",
+      "description": "Send an alert or a result to the human operator.",
+      "tools": [
+        "NotifyOperator"
+      ]
+    },
+    {
+      "id": "video_streaming",
+      "category": "reporting",
+      "description": "Stream live video to the operator.",
+      "tools": [
+        "StreamVideoToOperator"
+      ]
+    },
+    {
+      "id": "swarm_sharing",
+      "category": "reporting",
+      "description": "Share a detection with the other drones of the swarm.",
+      "tools": [
+        "ShareDetectionWithSwarm"
+      ]
+    },
+    {
+      "id": "energy_monitoring",
+      "category": "monitoring",
+      "description": "Check battery level and remaining flight time.",
+      "tools": [
+        "GetBatteryLevel",
+        "EstimateRemainingFlightTime"
+      ]
+    },
+    {
+      "id": "geofence_check",
+      "category": "monitoring",
+      "description": "Check that a position is inside the allowed flight zone.",
+      "tools": [
+        "CheckGeofence"
+      ]
+    },
+    {
+      "id": "emergency_landing",
+      "category": "monitoring",
+      "description": "Land immediately at the nearest safe spot (critical battery, failure).",
+      "tools": [
+        "EmergencyLanding"
+      ]
+    }
+  ],
+  "tools": {
+    "TakeOff": {
+      "capability": "takeoff",
+      "inputs": [
+        {
+          "name": "altitude",
+          "type": "float",
+          "required": false,
+          "source": "user",
+          "default": 40.0,
+          "description": "flight altitude in meters"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "takeoff_ok",
+          "type": "bool"
+        }
+      ],
+      "preconditions": [],
+      "effects": [
+        "airborne"
+      ]
+    },
+    "Land": {
+      "capability": "landing",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "landing_ok",
+          "type": "bool"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "airborne",
+          "type": "state",
+          "established_by": [
+            "TakeOff"
+          ]
+        }
+      ],
+      "effects": [
+        "landed"
+      ]
+    },
+    "FlyToWaypoint": {
+      "capability": "waypoint_navigation",
+      "inputs": [
+        {
+          "name": "position",
+          "type": "tuple",
+          "required": true,
+          "source": "tool",
+          "produced_by": [
+            "PlanCoveragePath",
+            "GeolocateDetection",
+            "GetCurrentPosition"
+          ],
+          "alternative_source": "user",
+          "description": "target point (lat, lon, alt)",
+          "item_of_list": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reached",
+          "type": "bool"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "airborne",
+          "type": "state",
+          "established_by": [
+            "TakeOff"
+          ]
+        }
+      ],
+      "effects": []
+    },
+    "Hover": {
+      "capability": "hovering",
+      "inputs": [
+        {
+          "name": "duration_s",
+          "type": "int",
+          "required": true,
+          "source": "user",
+          "description": "how long to stay still, in seconds"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "hover_ok",
+          "type": "bool"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "airborne",
+          "type": "state",
+          "established_by": [
+            "TakeOff"
+          ]
+        }
+      ],
+      "effects": []
+    },
+    "ReturnToHome": {
+      "capability": "return_to_base",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "at_home",
+          "type": "bool"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "airborne",
+          "type": "state",
+          "established_by": [
+            "TakeOff"
+          ]
+        }
+      ],
+      "effects": [
+        "landed"
+      ]
+    },
+    "PlanCoveragePath": {
+      "capability": "area_exploration",
+      "inputs": [
+        {
+          "name": "area",
+          "type": "list",
+          "required": true,
+          "source": "user",
+          "description": "which part of the area selected by the operator on the map must be covered: the whole selected area or only a specific sub-region of it (the polygon comes from the map)"
+        },
+        {
+          "name": "pattern",
+          "type": "str",
+          "required": false,
+          "source": "user",
+          "default": "grid",
+          "allowed_values": [
+            "grid",
+            "spiral",
+            "perimeter"
+          ],
+          "description": "shape of the path: full coverage (grid), from the centre outwards (spiral) or only the border (perimeter)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "waypoints",
+          "type": "list"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "SplitAreaIntoSectors": {
+      "capability": "area_partitioning",
+      "inputs": [
+        {
+          "name": "area",
+          "type": "list",
+          "required": true,
+          "source": "user",
+          "description": "which part of the area selected by the operator on the map must be covered: the whole selected area or only a specific sub-region of it (the polygon comes from the map)"
+        },
+        {
+          "name": "number_of_sectors",
+          "type": "int",
+          "required": true,
+          "source": "user",
+          "description": "number of sectors = number of drones working in parallel"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "sectors",
+          "type": "list"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "ComputeCoverage": {
+      "capability": "coverage_monitoring",
+      "inputs": [
+        {
+          "name": "area",
+          "type": "list",
+          "required": true,
+          "source": "user",
+          "description": "which part of the area selected by the operator on the map must be covered: the whole selected area or only a specific sub-region of it (the polygon comes from the map)"
+        },
+        {
+          "name": "visited_waypoints",
+          "type": "list",
+          "required": true,
+          "source": "tool",
+          "produced_by": [
+            "PlanCoveragePath"
+          ],
+          "description": "waypoints already visited"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "coverage_percentage",
+          "type": "float"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "CaptureAerialImage": {
+      "capability": "rgb_image_acquisition",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "np.matrix"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "airborne",
+          "type": "state",
+          "established_by": [
+            "TakeOff"
+          ]
+        },
+        {
+          "id": "daylight",
+          "type": "environment",
+          "description": "the mission takes place in daylight (RGB camera does not work at night)"
+        }
+      ],
+      "effects": []
+    },
+    "CaptureThermalImage": {
+      "capability": "thermal_image_acquisition",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "thermal_image",
+          "type": "np.matrix"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "airborne",
+          "type": "state",
+          "established_by": [
+            "TakeOff"
+          ]
+        }
+      ],
+      "effects": []
+    },
+    "DetectPerson": {
+      "capability": "person_detection",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "np.matrix",
+          "required": true,
+          "source": "tool",
+          "produced_by": [
+            "CaptureAerialImage",
+            "CaptureThermalImage"
+          ],
+          "description": "RGB or thermal image"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "person_detected",
+          "type": "bool"
+        },
+        {
+          "name": "confidence",
+          "type": "float"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "DetectVehicle": {
+      "capability": "vehicle_detection",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "np.matrix",
+          "required": true,
+          "source": "tool",
+          "produced_by": [
+            "CaptureAerialImage"
+          ],
+          "description": "RGB image"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "vehicle_detected",
+          "type": "bool"
+        },
+        {
+          "name": "vehicle_type",
+          "type": "str"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "DetectObstacle": {
+      "capability": "obstacle_detection",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "np.matrix",
+          "required": true,
+          "source": "tool",
+          "produced_by": [
+            "CaptureAerialImage"
+          ],
+          "description": "RGB image"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "obstacle_detected",
+          "type": "bool"
+        },
+        {
+          "name": "obstacle_type",
+          "type": "str"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "TrackTarget": {
+      "capability": "target_tracking",
+      "inputs": [
+        {
+          "name": "target_position",
+          "type": "tuple",
+          "required": true,
+          "source": "tool",
+          "produced_by": [
+            "GeolocateDetection"
+          ],
+          "alternative_source": "user",
+          "description": "last known position of the target"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "target_position",
+          "type": "tuple"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "airborne",
+          "type": "state",
+          "established_by": [
+            "TakeOff"
+          ]
+        }
+      ],
+      "effects": []
+    },
+    "GetCurrentPosition": {
+      "capability": "self_localization",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "position",
+          "type": "tuple"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "GeolocateDetection": {
+      "capability": "object_geolocation",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "np.matrix",
+          "required": true,
+          "source": "tool",
+          "produced_by": [
+            "CaptureAerialImage",
+            "CaptureThermalImage"
+          ],
+          "description": "image in which the object was detected"
+        },
+        {
+          "name": "drone_position",
+          "type": "tuple",
+          "required": true,
+          "source": "tool",
+          "produced_by": [
+            "GetCurrentPosition"
+          ],
+          "description": "position of the drone when the image was taken"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "object_position",
+          "type": "tuple"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "RecordDetection": {
+      "capability": "detection_recording",
+      "inputs": [
+        {
+          "name": "position",
+          "type": "tuple",
+          "required": true,
+          "source": "tool",
+          "produced_by": [
+            "GeolocateDetection",
+            "GetCurrentPosition"
+          ],
+          "description": "position of the detection"
+        },
+        {
+          "name": "label",
+          "type": "str",
+          "required": true,
+          "source": "derived",
+          "description": "name of the detected class (e.g. 'vehicle', 'person'), fixed by the detection capability used"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "detection_id",
+          "type": "str"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "NotifyOperator": {
+      "capability": "operator_notification",
+      "inputs": [
+        {
+          "name": "message",
+          "type": "str",
+          "required": true,
+          "source": "user",
+          "default": "generated from the mission results",
+          "description": "content of the alert (what and when to notify)"
+        },
+        {
+          "name": "position",
+          "type": "tuple",
+          "required": false,
+          "source": "tool",
+          "produced_by": [
+            "GeolocateDetection",
+            "GetCurrentPosition"
+          ],
+          "default": null,
+          "description": "position attached to the alert"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "acknowledged",
+          "type": "bool"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "StreamVideoToOperator": {
+      "capability": "video_streaming",
+      "inputs": [
+        {
+          "name": "duration_s",
+          "type": "int",
+          "required": true,
+          "source": "user",
+          "description": "duration of the live stream in seconds"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "stream_started",
+          "type": "bool"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "airborne",
+          "type": "state",
+          "established_by": [
+            "TakeOff"
+          ]
+        }
+      ],
+      "effects": []
+    },
+    "ShareDetectionWithSwarm": {
+      "capability": "swarm_sharing",
+      "inputs": [
+        {
+          "name": "position",
+          "type": "tuple",
+          "required": true,
+          "source": "tool",
+          "produced_by": [
+            "GeolocateDetection",
+            "GetCurrentPosition"
+          ],
+          "description": "position of the detection"
+        },
+        {
+          "name": "label",
+          "type": "str",
+          "required": true,
+          "source": "derived",
+          "description": "name of the detected class (e.g. 'vehicle', 'person'), fixed by the detection capability used"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "shared",
+          "type": "bool"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "swarm_available",
+          "type": "environment",
+          "description": "more than one drone takes part in the mission"
+        }
+      ],
+      "effects": []
+    },
+    "GetBatteryLevel": {
+      "capability": "energy_monitoring",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "battery_level",
+          "type": "float"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "EstimateRemainingFlightTime": {
+      "capability": "energy_monitoring",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "remaining_minutes",
+          "type": "float"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "CheckGeofence": {
+      "capability": "geofence_check",
+      "inputs": [
+        {
+          "name": "position",
+          "type": "tuple",
+          "required": true,
+          "source": "tool",
+          "produced_by": [
+            "PlanCoveragePath",
+            "GetCurrentPosition"
+          ],
+          "description": "position to check",
+          "item_of_list": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "inside_geofence",
+          "type": "bool"
+        }
+      ],
+      "preconditions": [],
+      "effects": []
+    },
+    "EmergencyLanding": {
+      "capability": "emergency_landing",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "landing_ok",
+          "type": "bool"
+        }
+      ],
+      "preconditions": [
+        {
+          "id": "airborne",
+          "type": "state",
+          "established_by": [
+            "TakeOff"
+          ]
+        }
+      ],
+      "effects": [
+        "landed"
+      ]
+    }
+  },
+  "purpose_rules": [
+    {
+      "when": "area_exploration",
+      "needs_category": "detection",
+      "or_capabilities": [
+        "video_streaming"
+      ],
+      "why": "exploring an area produces a result only if the drones look for something: if the operator does not say what, ask which detection capability is needed",
+      "options": [
+        "person_detection",
+        "vehicle_detection",
+        "obstacle_detection"
+      ]
+    }
+  ]
+}
